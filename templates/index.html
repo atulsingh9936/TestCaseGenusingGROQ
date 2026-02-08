@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Case Generator | Powered by AI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <i class="fas fa-vial"></i>
+                <h1>Test Case Generator</h1>
+            </div>
+            <div class="badge" id="provider-badge">
+                <i class="fas fa-bolt"></i>
+                <span>Powered by AI</span>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Input Section -->
+            <section class="input-section">
+                <div class="input-card">
+                    <!-- Provider Selection -->
+                    <div class="provider-section">
+                        <label for="provider-select">
+                            <i class="fas fa-robot"></i>
+                            Select AI Provider
+                        </label>
+                        <div class="provider-controls">
+                            <select id="provider-select" class="provider-select">
+                                <option value="groq">Groq (Llama 3.3 70B)</option>
+                                <option value="kimi">KIMI K2</option>
+                            </select>
+                            <span class="provider-info" id="provider-info">
+                                <i class="fas fa-info-circle"></i>
+                                Uses default API key
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- API Key Input (shown for KIMI or when user wants custom key) -->
+                    <div class="api-key-section" id="api-key-section">
+                        <label for="api-key-input">
+                            <i class="fas fa-key"></i>
+                            API Key <span class="optional">(optional for Groq)</span>
+                        </label>
+                        <input 
+                            type="password" 
+                            id="api-key-input" 
+                            placeholder="Enter your API key (required for KIMI)"
+                            class="api-key-input"
+                        >
+                        <p class="api-key-help">
+                            <i class="fas fa-shield-alt"></i>
+                            Your API key is only used for this request and not stored.
+                            <a href="https://platform.moonshot.cn/" target="_blank" id="api-key-link">Get KIMI API key →</a>
+                        </p>
+                    </div>
+
+                    <label for="query-input">
+                        <i class="fas fa-pen-to-square"></i>
+                        Describe your feature or requirement
+                    </label>
+                    <textarea 
+                        id="query-input" 
+                        placeholder="Example: A user login form with email and password fields. The email should be validated and password must be at least 8 characters with one uppercase, one lowercase, and one number..."
+                        rows="6"
+                    ></textarea>
+                    <div class="input-actions">
+                        <button id="generate-btn" class="btn-primary">
+                            <i class="fas fa-magic"></i>
+                            Generate Test Cases
+                        </button>
+                        <button id="clear-btn" class="btn-secondary">
+                            <i class="fas fa-trash"></i>
+                            Clear
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Loading Section -->
+            <section id="loading-section" class="loading-section hidden">
+                <div class="spinner"></div>
+                <p>Generating test cases with AI...</p>
+                <p class="loading-provider" id="loading-provider">Using Groq</p>
+            </section>
+
+            <!-- Error Section -->
+            <section id="error-section" class="error-section hidden">
+                <div class="error-card">
+                    <i class="fas fa-circle-exclamation"></i>
+                    <p id="error-message"></p>
+                </div>
+            </section>
+
+            <!-- Results Section -->
+            <section id="results-section" class="results-section hidden">
+                <div class="results-header">
+                    <h2><i class="fas fa-clipboard-check"></i> Generated Test Cases</h2>
+                    <div class="provider-badge-result" id="provider-badge-result">
+                        <i class="fas fa-robot"></i>
+                        <span>Generated by Groq</span>
+                    </div>
+                    <div class="results-actions">
+                        <button id="copy-btn" class="btn-secondary">
+                            <i class="fas fa-copy"></i>
+                            Copy All
+                        </button>
+                        <button id="download-btn" class="btn-secondary">
+                            <i class="fas fa-download"></i>
+                            Download CSV
+                        </button>
+                        <button id="new-btn" class="btn-primary">
+                            <i class="fas fa-plus"></i>
+                            New Query
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Stats -->
+                <div class="stats-bar" id="stats-bar">
+                    <div class="stat-item">
+                        <span class="stat-value" id="total-count">0</span>
+                        <span class="stat-label">Total</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-value high" id="high-count">0</span>
+                        <span class="stat-label">High Priority</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-value medium" id="medium-count">0</span>
+                        <span class="stat-label">Medium Priority</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-value low" id="low-count">0</span>
+                        <span class="stat-label">Low Priority</span>
+                    </div>
+                </div>
+
+                <!-- Test Cases Container -->
+                <div id="test-cases-container" class="test-cases-container">
+                    <!-- Test cases will be dynamically inserted here -->
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>Made with <i class="fas fa-heart"></i> using Groq & KIMI APIs</p>
+        </footer>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast hidden">
+        <i class="fas fa-check-circle"></i>
+        <span id="toast-message">Copied to clipboard!</span>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
